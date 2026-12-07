@@ -1,0 +1,35 @@
+\chapter{缺测值估计与核验流程}\label{chap:method}
+
+\section{基线与时间权重}
+
+三个估计规则共享左端温度。前值填补直接取 $T_L$，端点均值取 $(T_L+T_R)/2$。线性插值用缺测点到左端的时间占比决定右端温度的权重，
+\begin{align}
+    w_i &= \frac{t_i-t_L}{t_R-t_L},\label{eq:weight}\\
+    \widehat{T}_i &= (1-w_i)T_L+w_iT_R.\label{eq:estimate}
+\end{align}
+式~\eqref{eq:estimate} 也描述了两种对照方法。令 $w_i=0$，即为前值填补。令 $w_i=1/2$，即为端点均值。当采样时刻恰好落在区间中点时，均值与线性插值给出相同结果。对照实验需要包含偏离中点的样本，才能检验时间权重的作用。
+
+\section{逐组核验}
+
+算法~\ref{alg:verify} 将核验点与可用端点分开保存。对每种方法复用相同的核验点，因此三组误差可以逐行比较。
+
+\begin{algorithm}[htbp]
+    \caption{在一个观测窗口内核验三种插补方法}\label{alg:verify}
+    \begin{algorithmic}[1]
+        \REQUIRE 两个已知端点 $(t_L,T_L),(t_R,T_R)$，核验时刻 $t_i$ 与单独保存的读数 $T_i$
+        \ENSURE 三种方法的逐点绝对误差
+        \STATE 检查 $t_L < t_i < t_R$，记录不满足条件的窗口并跳过
+        \FOR{依次取 $w=0$、$1/2$、$(t_i-t_L)/(t_R-t_L)$}
+            \STATE 由端点求 $\widehat T_i=(1-w)T_L+wT_R$
+            \STATE 取出保留读数，记录 $|\widehat T_i-T_i|$
+        \ENDFOR
+    \end{algorithmic}
+\end{algorithm}
+
+各组计算完成后，用式~\eqref{eq:mae} 汇总。附录~\ref{app:records} 给出全部输入。
+
+以记录 A 为例，在 40 分钟区间的第 10 分钟，式~\eqref{eq:weight} 给出的权重为 $1/4$。当两端读数分别为 20 和 24 摄氏度时，估计量为 $20+(24-20)/4=21$ 摄氏度。直到计算误差时才使用第 10 分钟的保留读数。
+
+\section{本章小结}
+
+将三种方法写在同一估计式中，只需改变右端温度的权重就能重现各个对照。下一章将同时检查逐组估计和总体均值，识别总体改进来自哪些记录。

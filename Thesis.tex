@@ -1,0 +1,54 @@
+% !TeX program = xelatex
+% 电子版默认单面、顺序编码制、BibTeX。
+% 可组合选项，如 [print,fandol,biber,authoryear]。
+\documentclass{Style/nudtthesis}
+\usepackage{Style/settings}
+\usepackage{Style/commands}
+\input{Tex/Frontinfo}
+\ifnudtbiber
+  \addbibresource{Biblio/ref.bib}
+\fi
+
+% 完整编译一次后，可取消下一行注释以单独排某一章。
+% \includeonly{Tex/Chap_Experiment}
+
+\begin{document}
+\maketitle
+% 需要签字页时，将学院提供的 PDF 放在该路径，再取消下一行注释。
+\ifnudtanon\else
+  % \includepdf[pages=-,pagecommand={\thispagestyle{empty}}]{Img/Declaration.pdf}
+\fi
+
+\frontmatter
+\input{Tex/Frontmatter}
+\cleardoublepage
+\pdfbookmark[0]{目录}{toc}
+\tableofcontents
+\cleardoublepage
+\pdfbookmark[0]{图目录}{lof}
+\listoffigures
+\cleardoublepage
+\pdfbookmark[0]{表目录}{lot}
+\listoftables
+\input{Tex/Prematter}
+
+\mainmatter
+\input{Tex/Mainmatter}
+\ifnudtbiber
+  \printbibliography[heading=bibintoc,title={参考文献}]
+\else
+  \ifnudtauthoryear
+    \bibliographystyle{Biblio/gbt7714-author-year}
+  \else
+    \bibliographystyle{Biblio/gbt7714-numerical}
+  \fi
+  \bibliography{Biblio/ref}
+\fi
+\ifnudtanon\else
+  \input{Tex/Backmatter}
+\fi
+
+\appendix
+\input{Tex/Appendix}
+\input{Tex/Chap_Guide}% 写作时可移除此使用指南
+\end{document}

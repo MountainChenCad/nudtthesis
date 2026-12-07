@@ -1,0 +1,36 @@
+# LaTeX 编译中间文件
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.idx
+*.ilg
+*.ind
+*.ist
+*.lof
+*.log
+*.lot
+*.out
+*.synctex.gz
+*.thm
+*.toc
+*.bcf
+*.run.xml
+*.xdv
+
+# 编译产物
+*.pdf
+!Img/*.pdf
+!Img/*.png
+!Img/*.jpg
+
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 增量编译缓存及本地签字页
+/Tmp/
+/Img/Declaration.pdf
+!/模板使用说明.pdf

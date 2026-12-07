@@ -1,0 +1,91 @@
+\chapter{模板使用与排版示例}\label{app:guide}
+
+\section{从一份能编译的样稿开始}
+在仓库根目录运行 \verb|build.bat|（Windows）或 \verb|./build.sh|（Linux、macOS），
+先打开 \texttt{Thesis.pdf}，再改 \texttt{Tex/Frontinfo.tex} 的题目并重新编译。
+封面题目应随之变化。上传 Overleaf 时选择 \texttt{Thesis.tex} 为主文件，
+编译器选 XeLaTeX。第一次编译会依次生成目录、图表清单和参考文献，
+后续改动由 latexmk 判断需要重跑的步骤。
+
+\begin{table}[htbp]
+\centering
+\caption{按写作任务定位源文件}\label{tab:author-files}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+需要修改的部分 & 入口 \\
+\midrule
+封面与摘要 & 在 Frontinfo 填入封面字段，在 Frontmatter 对照修改中英文摘要、关键词和结果数值。\\
+新增一章 & 在 Tex 中新建文件，以 \texttt{\string\chapter} 起头，再把文件名写入 Mainmatter 的章节清单。\\
+符号、图和文献 & 在 Prematter 解释符号与单位，在 Img 保存图，在 Biblio/ref.bib 维护条目。\\
+调整全篇记号 & 在 Style/commands.sty 定义一次命令，正文和附录共用。\\
+附录与末页 & Appendix 放补充材料，Backmatter 填致谢与成果。定稿时从主文件移除本使用指南。\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+第一次完整编译后，可在主文件导言区启用下行设置，只重新排实验章，
+其他章的标签与页码从上次的辅助文件读取。提交全文前注释掉这一行，再完整编译。
+\begin{verbatim}
+\includeonly{Tex/Chap_Experiment}
+\end{verbatim}
+
+\section{从论文目录组织论证}
+本例采用五章安排。绪论给出可检验的问题，第二章统一符号和比较条件，
+第三章写明输入、方法和核验流程，第四章给出总体比较及逐条记录，第五章回到研究问题。
+读者应当能从摘要中的一个数值找到结果表，再沿表注找到附录中的输入值与单位。
+
+另一种写法适合有多个独立研究问题的论文。可采用六章安排，将前两章保留为绪论与共同基础，
+让第三至五章各自回答一个问题，第六章总结。每个方法章都从该问题的条件写起，
+紧接着给出方法、对照和结果，末节说明仍未解决的条件。
+将同一评价口径放在共同基础章，可避免各章使用同名但分母不同的指标。
+
+\section{图、表、公式与可复核的结果}
+\paragraph{图的读法}
+本例的两幅温度曲线使用相同坐标范围，时间和温度均有单位，实线和虚线在灰度打印时仍能区分。
+两幅子图共用一个图题时，在图题中分别交代两组记录的条件，并在讨论中指明哪一组支持结论。
+\verb|\caption| 后紧接 \verb|\label|，可使正文的 \verb|\ref| 跳到正确的编号。
+第四章用 \verb|\bicaption{中文题名}{English title}| 输出双语图题；图目录只收录中文。
+图的矢量 PDF 和绘图源文件同在 Img，编译论文只需 PDF。
+
+\subsection*{跨页表}
+表格超过一页时，可用 longtable 重复列名和单位。下面的示例分别设置首页和续页表头。
+{\small
+\begin{verbatim}
+\begin{longtable}{lrr}
+\caption{观测记录}\label{tab:observations}\\
+\toprule 记录 & 时间 (min) & 温度 ($^\circ$C) \\ \midrule
+\endfirsthead
+\multicolumn{3}{l}{续表~\ref{tab:observations}}\\
+\toprule 记录 & 时间 (min) & 温度 ($^\circ$C) \\ \midrule
+\endhead
+A & 0 & 20 \\
+A & 10 & 21 \\
+\bottomrule
+\end{longtable}
+\end{verbatim}
+}
+
+\paragraph{公式与算法步骤}
+在 \texttt{equation} 中用 \verb|\label{eq:...}| 标记公式，在文字中用
+\verb|\eqref{eq:...}| 回引。向量和单位可用全文约定的命令，例如
+\verb|\vect{x}| 得到 $\vect{x}$，\verb|10\unit{min}| 得到 $10\unit{min}$。
+方法章应先交代每个符号的含义，然后列出输入、处理次序、输出及无法估计时的处理方式。
+附录保留一条能手算的记录，使读者可以核对实现与公式是否一致。
+
+\section{引用、编译和交稿}
+文献库含有三种条目。专著用 \texttt{book}，期刊论文用 \texttt{article}，网页用 \texttt{online}。例如，文献库中的 latexmk 条目指向 CTAN 软件页面\cite{ctanLatexmk}，其中的使用手册说明了自动编译选项。
+
+默认采用顺序编码制，
+可用 \verb|\cite{键}| 在文中引用，或用 \verb|\upcite{键}| 作上标。
+著者年份制下，\verb|\citet{键}| 用于叙述式引用，\verb|\citep{键}| 用于括注。选择 \texttt{biber} 后仍使用同一份文献库。
+
+若 PDF 出现问号，先检查引用键或标签的拼写，再看 \texttt{Tmp/Thesis.log} 的
+\texttt{undefined} 行，以及 \texttt{Tmp/Thesis.blg} 中的文献处理信息。
+切换文献后端时，先运行构建脚本的 \texttt{clean} 参数，再完整构建。
+若缺少中文字体，可在主文件选择 \texttt{fandol}；
+出现个别缺字时，检查日志中的 \texttt{Missing character} 并选择覆盖该字的字体。
+
+需要使用学院提供的签字页时，主文件在封面后留有插入整份 PDF 的示例。
+双面送印前可选择 \texttt{print}，逐对查看封面背面、章首页和插入的空白页。
+如需盲审，选用 \texttt{anon}，并逐一核查章节、自引、图片及附件中可能暴露身份的信息。
+最后从 PDF 的目录点击正文、参考文献及附录，并核对摘要、图表与原始记录里的数值。

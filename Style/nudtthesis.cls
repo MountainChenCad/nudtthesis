@@ -16,8 +16,8 @@
 %   [ttf]        使用 Windows 自带 ttf 字体（宋体/黑体/楷体/仿宋），默认
 %   [fandol]     使用 TeX 发行版自带 fandol 字体（Linux/Overleaf 可用）
 %   [otf]        使用 Adobe 字体
-%   [twoside]    生成双面打印版（章首页落在奇数页）
-%   [oneside]    单面电子版，默认
+%   [twoside]    双面排版（默认），章首页位于奇数页
+%   [oneside]    单面排版，章节连续排页
 %---------------------------------------------------------------------------%
 \NeedsTeXFormat{LaTeX2e}[1999/12/01]
 \ProvidesClass{Style/nudtthesis}
@@ -25,7 +25,7 @@
 %---------------------------------------------------------------------------%
 %->> 选项处理
 %---------------------------------------------------------------------------%
-\newif\ifistwoside
+\newif\ifistwoside\istwosidetrue
 \newif\ifnudtanon
 \DeclareOption{anon}{\nudtanontrue}
 \newif\ifnudtprint
@@ -72,6 +72,7 @@
 \RequirePackage[pagestyles,clearempty]{titlesec}
 \RequirePackage{titletoc}
 \RequirePackage{graphicx}
+\RequirePackage{pdfpages}
 \RequirePackage{subfig}
 \RequirePackage{float}
 \RequirePackage{array,longtable,booktabs,multirow,tabularx}
@@ -222,11 +223,6 @@
 }
 \setfootrule{1bp}
 \pagestyle{plain}
-% 封面专用空白页面样式：无页眉页脚
-\newpagestyle{coverstyle}{
-\sethead{}{}{}%
-\setfoot{}{}{}%
-}
 %---------------------------------------------------------------------------%
 %->> 三部式页码：前置部分罗马数字，正文阿拉伯数字
 %---------------------------------------------------------------------------%
@@ -243,6 +239,8 @@
     \@mainmattertrue
     \pagenumbering{arabic}
     \pagestyle{plain}}
+% 末章若在右页结束，也输出与它配对的空白背面。
+\AtEndDocument{\if@twoside\cleardoublepage\fi}
 %---------------------------------------------------------------------------%
 %->> 目录格式
 %---------------------------------------------------------------------------%
@@ -272,7 +270,7 @@
 \titlespacing{\subsection}{0em}{2ex}{2ex}
 \titlespacing{\subsubsection}{0em}{1ex}{1ex}
 \renewcommand\backmatter{%
-    \clearpage
+    \cleardoublepage
     \@mainmatterfalse
     \pagestyle{plain}}
 % 附录：章标题与目录改为"附录A"形式
@@ -413,7 +411,12 @@
 %---------------------------------------------------------------------------%
 %->> 封面信息命令
 %---------------------------------------------------------------------------%
-\def\classification#1{\def\@classification{#1}} % 中图分类号
+\def\covernumber#1{\def\@covernumber{#1}} % 封面编号
+\let\classification\covernumber % 兼容旧版封面字段
+\newcommand{\appointmentmajor}[1]{\def\@appointmentmajor{#1}}
+\newcommand{\classyear}[1]{\def\@classyear{#1}}
+\newcommand{\supervisorrank}[1]{\def\@supervisorrank{#1}}
+\newcommand{\affiliation}[1]{\def\@affiliation{#1}}
 \def\serialno#1{\def\@serialno{#1}}             % 学号
 \def\UDC#1{\def\@UDC{#1}}                        % UDC
 \def\confidentiality#1{\def\@confidential{#1}}   % 密级
@@ -436,7 +439,11 @@
 \newcommand{\checkparameter}
 {
   \@ifundefined{@serialno}{\serialno{}}{}%
-  \@ifundefined{@classification}{\classification{}}{}%
+  \@ifundefined{@covernumber}{\covernumber{}}{}%
+  \@ifundefined{@appointmentmajor}{\appointmentmajor{}}{}%
+  \@ifundefined{@classyear}{\classyear{}}{}%
+  \@ifundefined{@supervisorrank}{\supervisorrank{}}{}%
+  \@ifundefined{@affiliation}{\affiliation{}}{}%
   \@ifundefined{@UDC}{\UDC{}}{}%
   \@ifundefined{@confidential}{\confidentiality{公开}}{}%
   \@ifundefined{@college}{\college{}}{}%
@@ -451,54 +458,62 @@
 %---------------------------------------------------------------------------%
 %->> 封面
 %---------------------------------------------------------------------------%
-\def\maketitle{%
+% 底版与填写项均使用原页坐标（PDF bp，左下为原点）。
+% 过长字段等比缩小；题名可用 \\ 手动分行，末行基线落在原位置。
+\newsavebox{\nudt@fieldbox}
+\newcommand{\nudt@field}[4]{%
+  \sbox{\nudt@fieldbox}{\begin{tabular}[b]{@{}c@{}}#4\end{tabular}}%
+  \put(#1,#2){\makebox[0pt][c]{%
+    \ifdim\wd\nudt@fieldbox>#3bp
+      \resizebox{#3bp}{!}{\usebox{\nudt@fieldbox}}%
+    \else
+      \usebox{\nudt@fieldbox}%
+    \fi}}}
+\ifisfandol
+  \newCJKfontfamily\nudt@coverfont[AutoFakeBold=2.5]{FandolFang-Regular.otf}
+\else
+  \IfFontExistsTF{FangSong_GB2312.ttf}
+    {\newCJKfontfamily\nudt@coverfont[AutoFakeBold=2.5]{FangSong_GB2312.ttf}}
+    {\IfFontExistsTF{simfang.ttf}
+       {\newCJKfontfamily\nudt@coverfont[AutoFakeBold=2.5]{simfang.ttf}}
+       {\let\nudt@coverfont\fangsong}}
+\fi
+\newcommand{\nudt@coverfields}{%
+  \setlength{\unitlength}{1bp}%
+  \rmfamily\nudt@coverfont\bfseries\fontsize{14.04bp}{18bp}\selectfont
+  \nudt@field{176.28}{734.52}{95}{\nudt@identity{\@covernumber}}%
+  \nudt@field{465.90}{734.52}{86}{\@confidential}%
+  {\fontsize{15.96bp}{20bp}\selectfont
+   \nudt@field{343.38}{455.64}{350}{\@title}}%
+  \nudt@field{239.64}{346.68}{134}{\nudt@identity{\@author}}%
+  \nudt@field{472.56}{346.68}{112}{\nudt@identity{\@serialno}}%
+  \nudt@field{239.64}{315.00}{134}{\@appointmentmajor}%
+  \nudt@field{472.56}{315.00}{112}{\@subject}%
+  \nudt@field{239.64}{283.20}{134}{\@college}%
+  \nudt@field{472.56}{283.20}{112}{\@classyear}%
+  \nudt@field{239.64}{251.52}{134}{\nudt@identity{\@supervisor}}%
+  \nudt@field{472.56}{251.52}{112}{\nudt@identity{\@supervisorrank}}%
+  \nudt@field{350.04}{219.84}{356}{\nudt@identity{\@affiliation}}%
+}
+% 先读取原页尺寸，再禁用缩放。否则 pdfpages 会为适配纸张重算比例。
+\newcommand{\nudt@coverpage}[2]{%
+  \begingroup
+  \sbox{\nudt@fieldbox}{\includegraphics[page=1]{#1}}%
+  \paperwidth=\wd\nudt@fieldbox
+  \paperheight=\dimexpr\ht\nudt@fieldbox+\dp\nudt@fieldbox\relax
+  \includepdf[pages=1,noautoscale,fitpaper,pagecommand={\thispagestyle{empty}},
+    picturecommand={#2}]{#1}%
+  \endgroup}
+\newcommand{\nudt@editablecover}{\nudt@coverpage{Style/cover-form.pdf}{\nudt@coverfields}}
+\renewcommand{\maketitle}{%
   \checkparameter
-  \pagenumbering{alph}% 使电子书签中的封面页与正文第 1 页具有不同的目标
-  \def\entry##1##2##3{%
-    \multicolumn{##1}{l}{\underline{\hbox to ##2{\hfil##3\hfil}}}
-    }
-  \null
-  \thispagestyle{coverstyle}% 封面无页眉页脚
-  \begin{center}\leavevmode
-  {\fangsong \wuhao[1.25]%
-    \begin{tabular}{clclcl}
-    \makebox[1.2cm][s]{分\hfill 类\hfill 号} & \entry{1}{3.2cm}{\@classification} & & 学号 & & \entry{1}{3.2cm}{\nudt@identity{\@serialno}} \\[4mm]
-    \makebox[1.2cm][s]{密\hfill 级} & \entry{1}{3.2cm}{\@confidential}
-    \end{tabular}
-  }
-  \par
-  \vspace*{2.2cm}
-  {\heiti\xiaochu \nudtschoolname}\par
-  \vspace{6bp}
-  {\heiti\sanhao \nudtdocumentname}\par
-  \vspace{18bp}
-  {\cusong\erhao[1.25] \@title \par}%
-  \vspace{40bp}
-  {\heiti \sihao
-    \begin{tabular}{cp{8cm}c}
-      \raisebox{-3.7ex}[0pt]{\makebox[3cm][s]{学\hfill{}生\hfill{}姓\hfill{}名}} &
-        {\fs \hfil\raisebox{-3.7ex}[0pt]{\nudt@identity{\@author}}\hfil{}} & \\[3ex]
-        \cline{2-2}
-        \raisebox{-3.7ex}[0pt]{\makebox[3cm][s]{学\hfill{}院}} &
-        {\fs \hfil\raisebox{-3.7ex}[0pt]{\@college}\hfil{}} & \\[3ex]
-        \cline{2-2}
-        \raisebox{-3.7ex}[0pt]{\makebox[3cm][s]{专\hfill{}业}} &
-        {\fs \hfil\raisebox{-3.7ex}[0pt]{\@subject}\hfil{}} & \\[3ex]
-        \cline{2-2}
-        \raisebox{-3.7ex}[0pt]{\makebox[3cm][s]{研\hfill{}究\hfill{}方\hfill{}向}} &
-        {\fs \hfil\raisebox{-3.7ex}[0pt]{\@researchfield}\hfil{}} & \\[3ex]
-        \cline{2-2}
-        \raisebox{-3.7ex}[0pt]{\makebox[3cm][s]{指\hfill{}导\hfill{}教\hfill{}师}} &
-        {\fs \hfil\raisebox{-3.7ex}[0pt]{\nudt@identity{\@supervisor}}\hfil{}} & \\[3ex]
-        \cline{2-2}
-    \end{tabular}
-  }
-  \end{center}%
-  \par
-  \vfill
-  {\centering \cusong \sanhao \@zhdate \par}
-  \vspace{1mm}
-  \normalsize
-  \clearpage
-} % 封面结束
+  \pagenumbering{alph}%
+  \ifnudtanon
+    \nudt@editablecover
+  \else
+    \IfFileExists{./cover.pdf}
+      {\nudt@coverpage{./cover.pdf}{}}
+      {\nudt@editablecover}%
+  \fi
+  \cleardoublepage}
 \endinput

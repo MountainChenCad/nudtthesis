@@ -30,12 +30,14 @@
 | 文件 | 用途 |
 | --- | --- |
 | [Thesis.tex](Thesis.tex) | 主文件，设置文档选项和各部分的排版顺序 |
-| [Tex/Frontinfo.tex](Tex/Frontinfo.tex) | 填写题名、学号、密级、学院、专业和指导教师等封面信息 |
+| [Tex/Frontinfo.tex](Tex/Frontinfo.tex) | 填写编号、密级、课题名称、学员姓名、学号、两类专业、命题学院、年级、指导教员、职称与所属单位 |
 | [Tex/Frontmatter.tex](Tex/Frontmatter.tex) · [Tex/Prematter.tex](Tex/Prematter.tex) | 中英文摘要、关键词、符号与缩写 |
 | [Tex/Mainmatter.tex](Tex/Mainmatter.tex) | 按顺序引入各章，章节内容分别保存在 `Tex/Chap_*.tex` |
 | [Img/](Img) · [Biblio/ref.bib](Biblio/ref.bib) | 插图与参考文献数据库 |
 | [Tex/Backmatter.tex](Tex/Backmatter.tex) · [Tex/Appendix.tex](Tex/Appendix.tex) | 致谢、成果与附录 |
 | [Style/](Style) | 文档类、学校名称配置、排版设置和自定义命令 |
+
+封面采用“本科毕业论文”原表。通常在 `Tex/Frontinfo.tex` 填写各栏；已有填妥的 PDF 时，将它命名为 `cover.pdf` 并放在 `Thesis.tex` 同一目录，构建时直接采用第一页。匿名版使用可填写底版。
 
 完整编译一次后，可在导言区启用 `\includeonly{Tex/Chap_Experiment}` 单独编译实验章。定稿时注释该行，重新编译全文。学院提供的签字页可保存为 `Img/Declaration.pdf`，在主文件封面后的 `\includepdf` 处启用。
 
@@ -45,7 +47,7 @@
 
 | 选项 | 说明 |
 | --- | --- |
-| `oneside`、`twoside`、`print` | 默认单面。双面版从右页开章，打印版另将链接设为印刷颜色 |
+| `oneside`、`twoside`、`print` | 默认双面，封面背面留白，各章从右页开始。章节在奇数页结束时补空白背面，在偶数页结束时直接开下一章。`oneside` 连续排页，`print` 使用印刷链接颜色 |
 | `anon` | 匿名评阅，隐藏封面姓名、学号、导师和 PDF 作者信息，省略签字页、致谢与成果页。正文、自引及插图需由作者核查 |
 | `ttf`、`fandol`、`otf` | 分别使用 Windows 系统字体、发行版自带的 Fandol 与 TeX Gyre、已安装的 Adobe 中文字体 |
 | `bibtex`、`biber` | 文献处理后端，默认使用 BibTeX |

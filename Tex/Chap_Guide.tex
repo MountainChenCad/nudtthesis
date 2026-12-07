@@ -3,7 +3,7 @@
 \section{从一份能编译的样稿开始}
 在仓库根目录运行 \verb|build.bat|（Windows）或 \verb|./build.sh|（Linux、macOS），
 先打开 \texttt{Thesis.pdf}，再改 \texttt{Tex/Frontinfo.tex} 的题目并重新编译。
-封面题目应随之变化。上传 Overleaf 时选择 \texttt{Thesis.tex} 为主文件，
+使用可填写底版时，封面题目应随之变化。若已有填妥的封面，可把它另存为与主文件同目录的 \texttt{cover.pdf}，编译时会直接采用第一页。上传 Overleaf 时选择 \texttt{Thesis.tex} 为主文件，
 编译器选 XeLaTeX。第一次编译会依次生成目录、图表清单和参考文献，
 后续改动由 latexmk 判断需要重跑的步骤。
 
@@ -86,6 +86,6 @@ A & 10 & 21 \\
 出现个别缺字时，检查日志中的 \texttt{Missing character} 并选择覆盖该字的字体。
 
 需要使用学院提供的签字页时，主文件在封面后留有插入整份 PDF 的示例。
-双面送印前可选择 \texttt{print}，逐对查看封面背面、章首页和插入的空白页。
+模板默认双面排版。封面背面留白，正文各章从奇数页开始；上一章结束在奇数页时补入空白背面。送印时可选择 \texttt{print}。
 如需盲审，选用 \texttt{anon}，并逐一核查章节、自引、图片及附件中可能暴露身份的信息。
 最后从 PDF 的目录点击正文、参考文献及附录，并核对摘要、图表与原始记录里的数值。

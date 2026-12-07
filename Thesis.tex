@@ -1,5 +1,5 @@
 % !TeX program = xelatex
-% 电子版默认单面、顺序编码制、BibTeX。
+% 默认双面排版、顺序编码制、BibTeX。
 % 可组合选项，如 [print,fandol,biber,authoryear]。
 \documentclass{Style/nudtthesis}
 \usepackage{Style/settings}
@@ -13,7 +13,7 @@
 % \includeonly{Tex/Chap_Experiment}
 
 \begin{document}
-\maketitle
+\maketitle% 使用本科论文封面，并在双面版中留出空白背面
 % 需要签字页时，将学院提供的 PDF 放在该路径，再取消下一行注释。
 \ifnudtanon\else
   % \includepdf[pages=-,pagecommand={\thispagestyle{empty}}]{Img/Declaration.pdf}

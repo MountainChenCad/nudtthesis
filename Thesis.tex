@@ -14,8 +14,10 @@
 
 \begin{document}
 \maketitle% 使用本科论文封面，并在双面版中留出空白背面
-% 需要签字页时，将学院提供的 PDF 放在该路径，再取消下一行注释。
+% 双面版的声明及授权说明从封面后的下一个奇数页开始。
 \ifnudtanon\else
+  \input{Tex/Declaration}
+  % 已有学院提供的签字页 PDF 时，可改用下一行替代上面的 input。
   % \includepdf[pages=-,pagecommand={\thispagestyle{empty}}]{Img/Declaration.pdf}
 \fi
 

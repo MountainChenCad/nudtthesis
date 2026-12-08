@@ -97,7 +97,7 @@
     \RequirePackage[numbers,sort&compress,square]{natbib}
   \fi
 \fi
-\RequirePackage[colorlinks=true,linkcolor=black,citecolor=blue,urlcolor=blue,pdfborder=0 0 0]{hyperref}
+\RequirePackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black,pdfborder=0 0 0]{hyperref}
 \ifnudtprint\hypersetup{hidelinks}\fi
 \ifnudtanon
   \AddToHook{begindocument/before}{\hypersetup{pdfauthor={}}}
@@ -152,6 +152,22 @@
 \def\fangsong{\fs}
 \def\kaishu{\kai}
 \def\heiti{\hei}
+% 声明页独立使用小二号宋体标题和仿宋_GB2312 正文。
+\ifisfandol
+  \let\nudtdeclarationsong\songti
+  \let\nudtdeclarationfang\fangsong
+\else
+\IfFontExistsTF{simsun.ttc}{%
+  \newCJKfontfamily\nudtdeclarationsong[AutoFakeBold=2]{simsun.ttc}%
+}{\let\nudtdeclarationsong\songti}
+\IfFontExistsTF{仿宋_GB2312.ttf}{%
+  \newCJKfontfamily\nudtdeclarationfang{仿宋_GB2312.ttf}%
+}{\IfFontExistsTF{FangSong_GB2312.ttf}{%
+    \newCJKfontfamily\nudtdeclarationfang{FangSong_GB2312.ttf}%
+  }{\IfFontExistsTF{FangSong_GB2312}{%
+      \newCJKfontfamily\nudtdeclarationfang{FangSong_GB2312}%
+    }{\let\nudtdeclarationfang\fangsong}}}
+\fi
 \newlength\thu@linespace
 \newcommand{\thu@choosefont}[2]{%
     \setlength{\thu@linespace}{#2*\real{#1}}%
@@ -213,12 +229,13 @@
 \renewcommand\zhtoday{\zhdigits{\the\year}年\zhnumber{\the\month}月}
 \newcommand\entoday{\monthname{}, \the\year}
 %---------------------------------------------------------------------------%
-%->> 页眉页脚：页眉居中为"国防科技大学本科毕业设计（论文）"，页脚居中页码
+%->> 页眉页脚：页眉居中为"国防科技大学本科毕业论文"，页脚居中页码
 %---------------------------------------------------------------------------%
 \renewpagestyle{plain}{
-\sethead{}{\raisebox{.65\baselineskip}{\songti \wuhao \nudtheadertext}}{}%
-\setfoot{}{{\songti \wuhao 第~\thepage~页\ifnudt@bodypages\space 共~\pageref*{LastPage}~页\fi}}{}%
-\headrule%
+\sethead{}{{\songti \wuhao \nudtheadertext}}{}%
+\setfoot{}{{\songti \wuhao 第~\thepage~页}}{}%
+% 页眉下方双横线：上粗下细，紧贴页眉文字，不改变正文页边距。
+\def\makeheadrule{\rlap{\rule[-4.2bp]{\linewidth}{0.8bp}}\rule[-6.6bp]{\linewidth}{0.5bp}}%
 \footrule%
 }
 \setfootrule{1bp}
@@ -411,12 +428,14 @@
 %---------------------------------------------------------------------------%
 %->> 封面信息命令
 %---------------------------------------------------------------------------%
-\def\covernumber#1{\def\@covernumber{#1}} % 封面编号
+\def\covernumber#1{\def\@covernumber{#1}} % 兼容旧版字段，不再显示于封面
 \let\classification\covernumber % 兼容旧版封面字段
 \newcommand{\appointmentmajor}[1]{\def\@appointmentmajor{#1}}
 \newcommand{\classyear}[1]{\def\@classyear{#1}}
 \newcommand{\supervisorrank}[1]{\def\@supervisorrank{#1}}
-\newcommand{\affiliation}[1]{\def\@affiliation{#1}}
+\newcommand{\degreecategory}[1]{\def\@degreecategory{#1}} % 申请学位类别
+\newcommand{\affiliation}[1]{\def\@affiliation{#1}} % 培养单位
+\newcommand{\submissiondate}[1]{\def\@submissiondate{#1}} % 论文提交日期
 \def\serialno#1{\def\@serialno{#1}}             % 学号
 \def\UDC#1{\def\@UDC{#1}}                        % UDC
 \def\confidentiality#1{\def\@confidential{#1}}   % 密级
@@ -443,12 +462,15 @@
   \@ifundefined{@appointmentmajor}{\appointmentmajor{}}{}%
   \@ifundefined{@classyear}{\classyear{}}{}%
   \@ifundefined{@supervisorrank}{\supervisorrank{}}{}%
+  \@ifundefined{@degreecategory}{\degreecategory{}}{}%
   \@ifundefined{@affiliation}{\affiliation{}}{}%
+  \@ifundefined{@submissiondate}{\submissiondate{}}{}%
   \@ifundefined{@UDC}{\UDC{}}{}%
   \@ifundefined{@confidential}{\confidentiality{公开}}{}%
   \@ifundefined{@college}{\college{}}{}%
   \@ifundefined{@defensedate}{\defensedate{}}{}%
   \@ifundefined{@title}{\title{}}{}%
+  \@ifundefined{@entitle}{\entitle{}}{}%
   \@ifundefined{@author}{\author{}}{}%
   \@ifundefined{@zhdate}{\zhdate{}}{}%
   \@ifundefined{@subject}{\subject{}}{}%
@@ -481,19 +503,22 @@
 \newcommand{\nudt@coverfields}{%
   \setlength{\unitlength}{1bp}%
   \rmfamily\nudt@coverfont\bfseries\fontsize{14.04bp}{18bp}\selectfont
-  \nudt@field{176.28}{734.52}{95}{\nudt@identity{\@covernumber}}%
   \nudt@field{465.90}{734.52}{86}{\@confidential}%
   {\fontsize{15.96bp}{20bp}\selectfont
-   \nudt@field{343.38}{455.64}{350}{\@title}}%
-  \nudt@field{239.64}{346.68}{134}{\nudt@identity{\@author}}%
-  \nudt@field{472.56}{346.68}{112}{\nudt@identity{\@serialno}}%
-  \nudt@field{239.64}{315.00}{134}{\@appointmentmajor}%
-  \nudt@field{472.56}{315.00}{112}{\@subject}%
-  \nudt@field{239.64}{283.20}{134}{\@college}%
-  \nudt@field{472.56}{283.20}{112}{\@classyear}%
-  \nudt@field{239.64}{251.52}{134}{\nudt@identity{\@supervisor}}%
-  \nudt@field{472.56}{251.52}{112}{\nudt@identity{\@supervisorrank}}%
-  \nudt@field{350.04}{219.84}{356}{\nudt@identity{\@affiliation}}%
+   \nudt@field{375.08}{490.00}{306}{\@title}%
+   \fontsize{15.96bp}{16bp}\selectfont
+   \nudt@field{375.08}{432.00}{306}{\@entitle}}%
+  \nudt@field{239.64}{370.36}{134}{\nudt@identity{\@author}}%
+  \nudt@field{472.56}{370.36}{112}{\nudt@identity{\@serialno}}%
+  \nudt@field{239.64}{338.68}{134}{\@appointmentmajor}%
+  \nudt@field{472.56}{338.68}{112}{\@subject}%
+  \nudt@field{239.64}{306.88}{134}{\@college}%
+  \nudt@field{472.56}{306.88}{112}{\@classyear}%
+  \nudt@field{239.64}{275.20}{134}{\nudt@identity{\@supervisor}}%
+  \nudt@field{472.56}{275.20}{112}{\nudt@identity{\@supervisorrank}}%
+  \nudt@field{350.04}{243.52}{356}{\@degreecategory}%
+  \nudt@field{350.04}{211.84}{356}{\nudt@identity{\@affiliation}}%
+  \nudt@field{350.04}{180.16}{356}{\@submissiondate}%
 }
 % 先读取原页尺寸，再禁用缩放。否则 pdfpages 会为适配纸张重算比例。
 \newcommand{\nudt@coverpage}[2]{%
